@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<th:block th:replace="~{fragments/layout :: layout('Аналитика', ~{::section})}">
+    <section class="page-stack">
+        <div class="page-header">
+            <div>
+                <h1>Аналитика</h1>
+                <p>Регрессионный анализ задач и потоковая аналитика (Stream API) по распределению волонтеров.</p>
+            </div>
+            <div class="header-actions">
+                <a class="button ghost" th:href="@{/volunteers}">Волонтеры</a>
+                <a class="button ghost" th:href="@{/tasks}">Задачи</a>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Регрессионный анализ</h2>
+            <p>Оценка зависимости длительности задачи от количества требуемых навыков.</p>
+        </div>
+
+        <div class="grid two">
+            <div class="card">
+                <h2>Параметры модели</h2>
+                <div class="notice error" th:if="${summary.sampleSize < 2}">
+                    Недостаточно данных: нужно минимум две задачи для расчета.
+                </div>
+                <dl class="kv">
+                    <div>
+                        <dt>Количество задач</dt>
+                        <dd th:text="${summary.sampleSize}">0</dd>
+                    </div>
+                    <div>
+                        <dt>Среднее число навыков</dt>
+                        <dd th:text="${#numbers.formatDecimal(summary.meanSkills, 1, 2)}">0</dd>
+                    </div>
+                    <div>
+                        <dt>Средняя длительность</dt>
+                        <dd th:text="${#numbers.formatDecimal(summary.meanDuration, 1, 2) + ' ч'}">0 ч</dd>
+                    </div>
+                    <div>
+                        <dt>Коэффициент b1</dt>
+                        <dd th:text="${#numbers.formatDecimal(summary.slope, 1, 4)}">0</dd>
+                    </div>
+                    <div>
+                        <dt>Свободный член b0</dt>
+                        <dd th:text="${#numbers.formatDecimal(summary.intercept, 1, 4)}">0</dd>
+                    </div>
+                    <div>
+                        <dt>R²</dt>
+                        <dd th:text="${#numbers.formatDecimal(summary.r2, 1, 4)}">0</dd>
+                    </div>
+                </dl>
+                <div class="hint">Формула: длительность = b0 + b1 × навыки.</div>
+            </div>
+
+            <div class="card">
+                <h2>Прогноз длительности</h2>
+                <form class="form-inline" method="get" th:action="@{/analytics}">
+                    <div class="field">
+                        <label for="skills">Количество навыков</label>
+                        <input id="skills" name="skills" type="number" min="0" step="1"
+                               th:value="${skills != null ? skills : 0}">
+                    </div>
+                    <button class="button primary" type="submit">Рассчитать</button>
+                </form>
+
+                <div class="card" th:if="${prediction != null}" style="margin-top: 16px;">
+                    <div class="eyebrow">Прогноз</div>
+                    <div class="stat-value"
+                         th:text="${#numbers.formatDecimal(prediction, 1, 2) + ' ч'}">0 ч</div>
+                    <div class="stat-label">Ожидаемая длительность задачи</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Потоки (Stream API): распределение задач</h2>
+            <p>Результаты расчетов по волонтерам и задачам, выполненные через Stream API.</p>
+        </div>
+
+        <div class="grid two">
+            <div class="card">
+                <h2>Количество задач на волонтера</h2>
+                <ul class="plain-list">
+                    <li th:each="entry : ${taskCounts}">
+                        <strong th:text="${entry.key.name}">Имя</strong>
+                        <span class="muted" th:text="${entry.key.volunteerId}">ID</span>
+                        <span th:text="${entry.value}">0</span>
+                    </li>
+                    <li th:if="${taskCounts == null or taskCounts.isEmpty()}" class="muted">Нет данных</li>
+                </ul>
+                <div class="hint" th:if="${topVolunteer != null}">
+                    Больше всего задач у:
+                    <span th:text="${topVolunteer.name}">Имя</span>
+                    <span th:if="${topVolunteerCount != null}" th:text="${'(' + topVolunteerCount + ')'}"></span>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Волонтеры по возрасту</h2>
+                <ul class="plain-list">
+                    <li th:each="entry : ${ageCounts}">
+                        <span th:text="${entry.key < 0 ? 'неизвестно' : entry.key}">возраст</span>
+                        <span th:text="${entry.value}">0</span>
+                    </li>
+                    <li th:if="${ageCounts == null or ageCounts.isEmpty()}" class="muted">Нет данных</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="grid two">
+            <div class="card">
+                <h2>Задачи волонтеров (по длительности)</h2>
+                <div th:each="entry : ${tasksByVolunteer}">
+                    <div class="label" th:text="${entry.key.name}">Имя</div>
+                    <ul class="plain-list" th:if="${!#lists.isEmpty(entry.value)}">
+                        <li th:each="task : ${entry.value}">
+                            <span th:text="${task.description}">Задача</span>
+                            <span class="muted" th:text="${'(' + task.duration + ' ч)'}"></span>
+                        </li>
+                    </ul>
+                    <div class="muted" th:if="${#lists.isEmpty(entry.value)}">Нет задач</div>
+                </div>
+                <div class="muted" th:if="${tasksByVolunteer == null or tasksByVolunteer.isEmpty()}">Нет данных</div>
+            </div>
+
+            <div class="card">
+                <h2>Суммарная длительность на волонтера</h2>
+                <ul class="plain-list">
+                    <li th:each="entry : ${totalDurations}">
+                        <span th:text="${entry.key.name}">Имя</span>
+                        <span class="muted" th:text="${entry.key.volunteerId}">ID</span>
+                        <span th:text="${entry.value + ' ч'}">0 ч</span>
+                    </li>
+                    <li th:if="${totalDurations == null or totalDurations.isEmpty()}" class="muted">Нет данных</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="grid two">
+            <div class="card">
+                <h2>Фильтр по навыкам</h2>
+                <form class="form-inline" method="get" th:action="@{/analytics}">
+                    <div class="field">
+                        <label for="skillFilter">Навыки (через запятую)</label>
+                        <input id="skillFilter" name="skillFilter" type="text" placeholder="психолог, медик"
+                               th:value="${skillFilter != null ? skillFilter : ''}">
+                    </div>
+                    <button class="button primary" type="submit">Показать</button>
+                </form>
+                <ul class="plain-list" th:if="${filteredVolunteers != null}">
+                    <li th:each="vol : ${filteredVolunteers}">
+                        <span th:text="${vol.name}">Имя</span>
+                        <span class="muted"
+                              th:text="${vol.age < 0 ? 'возраст неизвестен' : 'возраст: ' + vol.age}">возраст</span>
+                    </li>
+                    <li th:if="${#lists.isEmpty(filteredVolunteers)}" class="muted">Нет совпадений</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <h2>Статус</h2>
+                <div class="label">Не работают сейчас</div>
+                <ul class="plain-list">
+                    <li th:each="vol : ${idleVolunteers}">
+                        <span th:text="${vol.name}">Имя</span>
+                        <span class="muted" th:text="${vol.volunteerId}">ID</span>
+                    </li>
+                    <li th:if="${#lists.isEmpty(idleVolunteers)}" class="muted">Нет</li>
+                </ul>
+
+                <div class="label" style="margin-top: 16px;">Задачи с 3+ навыками</div>
+                <ul class="plain-list">
+                    <li th:each="vol : ${highSkillVolunteers}">
+                        <span th:text="${vol.name}">Имя</span>
+                        <span class="muted" th:text="${vol.volunteerId}">ID</span>
+                    </li>
+                    <li th:if="${#lists.isEmpty(highSkillVolunteers)}" class="muted">Нет</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+</th:block>
+</html>

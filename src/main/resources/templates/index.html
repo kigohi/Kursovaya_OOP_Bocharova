@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<th:block th:replace="~{fragments/layout :: layout('Главная', ~{::section})}">
+    <section class="page-stack">
+        <div class="hero">
+            <div class="hero-copy">
+                <div class="eyebrow">Панель координации</div>
+                <h1>Центр управления волонтерскими задачами</h1>
+                <p>Создавайте волонтеров, назначайте задачи и контролируйте загрузку команды в одном окне.</p>
+                <div class="hero-actions">
+                    <a class="button primary" th:href="@{/volunteers}">Перейти к волонтерам</a>
+                    <a class="button ghost" th:href="@{/tasks}">Перейти к задачам</a>
+                </div>
+            </div>
+            <div class="hero-card">
+                <div class="stat">
+                    <div class="stat-value" th:text="${volunteerCount}">0</div>
+                    <div class="stat-label">Волонтеров в базе</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" th:text="${taskCount}">0</div>
+                    <div class="stat-label">Задач в работе</div>
+                </div>
+                <div class="stat-note">Данные обновляются автоматически при изменениях.</div>
+            </div>
+        </div>
+
+        <div class="grid stagger">
+            <div class="card">
+                <h2>Полный профиль волонтера</h2>
+                <p>Фиксируйте контактные данные, опыт, доступность и специальные навыки.</p>
+                <a class="text-link" th:href="@{/volunteers/new}">Добавить волонтера</a>
+            </div>
+            <div class="card">
+                <h2>Гибкое управление задачами</h2>
+                <p>Создавайте задачи, оценивайте длительность и требования, назначайте исполнителей.</p>
+                <a class="text-link" th:href="@{/tasks/new}">Создать задачу</a>
+            </div>
+            <div class="card">
+                <h2>Назначения по навыкам</h2>
+                <p>Система проверяет соответствие навыкам и типу волонтера при назначении.</p>
+                <a class="text-link" th:href="@{/tasks}">Проверить задачи</a>
+            </div>
+        </div>
+    </section>
+</th:block>
+</html>

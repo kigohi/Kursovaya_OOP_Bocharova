@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<th:block th:replace="~{fragments/layout :: layout('Карточка задачи', ~{::section})}">
+    <section class="page-stack">
+        <div class="page-header">
+            <div>
+                <div class="eyebrow">Задача</div>
+                <h1 th:text="${task.taskId}">T-1</h1>
+                <p th:text="${task.description}">Описание</p>
+            </div>
+            <div class="header-actions">
+                <a class="button ghost" th:href="@{/tasks/{id}/edit(id=${task.taskId})}">Изменить</a>
+                <a class="button ghost" th:href="@{/tasks/{id}/assign(id=${task.taskId})}">Назначить</a>
+                <form method="post" th:action="@{/tasks/{id}/delete(id=${task.taskId})}">
+                    <button class="button danger" type="submit">Удалить</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="notice success" th:if="${status == 'assigned'}">Назначение обновлено.</div>
+        <div class="notice success" th:if="${status == 'updated'}">Данные сохранены.</div>
+        <div class="notice error" th:if="${status == 'error'}">Не удалось выполнить операцию.</div>
+
+        <div class="grid two">
+            <div class="card">
+                <h2>Параметры</h2>
+                <dl class="kv">
+                    <div>
+                        <dt>Длительность</dt>
+                        <dd th:text="${task.durationH + ' ч'}">0 ч</dd>
+                    </div>
+                    <div>
+                        <dt>Статус</dt>
+                        <dd th:text="${task.assignedVolunteerId != null ? 'Назначена' : 'Свободна'}">Свободна</dd>
+                    </div>
+                </dl>
+            </div>
+            <div class="card">
+                <h2>Требуемые навыки</h2>
+                <div class="chips" th:if="${!#lists.isEmpty(task.requiredSkills)}">
+                    <span class="chip" th:each="skill : ${task.requiredSkills}" th:text="${skill}">Навык</span>
+                </div>
+                <div class="muted" th:if="${#lists.isEmpty(task.requiredSkills)}">Навыки не указаны.</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Исполнитель</h2>
+            <div th:if="${assignedVolunteer == null}" class="muted">
+                Волонтер пока не назначен. Вы можете назначить исполнителя вручную.
+            </div>
+            <div th:if="${assignedVolunteer != null}" class="profile-mini">
+                <div>
+                    <a class="text-link" th:href="@{/volunteers/{id}(id=${assignedVolunteer.volunteerId})}"
+                       th:text="${assignedVolunteer.fullName}">Имя</a>
+                    <div class="muted" th:text="${assignedVolunteer.volunteerId}">ID</div>
+                </div>
+                <div class="profile-meta">
+                    <div th:text="${
+                        assignedVolunteer.volunteerType == T(org.example.entity.VolunteerType).MEDICAL ? 'Медицинский' :
+                        (assignedVolunteer.volunteerType == T(org.example.entity.VolunteerType).DELIVERY ? 'Доставка' : 'Поддержка')
+                    }">Тип</div>
+                    <div th:text="${assignedVolunteer.contactInfo != null ? assignedVolunteer.contactInfo : 'Контакт не указан'}">
+                        Контакт
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</th:block>
+</html>

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<th:block th:replace="~{fragments/layout :: layout('Профиль волонтера', ~{::section})}">
+    <section class="page-stack">
+        <div class="page-header">
+            <div>
+                <div class="eyebrow">Профиль</div>
+                <h1 th:text="${volunteer.fullName}">ФИО</h1>
+                <p>Идентификатор: <span th:text="${volunteer.volunteerId}">V-001</span></p>
+            </div>
+            <div class="header-actions">
+                <a class="button ghost" th:href="@{/volunteers/{id}/edit(id=${volunteer.volunteerId})}">Изменить</a>
+                <form method="post" th:action="@{/volunteers/{id}/delete(id=${volunteer.volunteerId})}">
+                    <button class="button danger" type="submit">Удалить</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="notice success" th:if="${status == 'updated'}">Данные сохранены.</div>
+        <div class="notice error" th:if="${status == 'error'}">Не удалось выполнить операцию.</div>
+
+        <div class="grid two">
+            <div class="card">
+                <h2>Основное</h2>
+                <dl class="kv">
+                    <div>
+                        <dt>Тип</dt>
+                        <dd th:text="${
+                            volunteer.volunteerType == T(org.example.entity.VolunteerType).MEDICAL ? 'Медицинский' :
+                            (volunteer.volunteerType == T(org.example.entity.VolunteerType).DELIVERY ? 'Доставка' : 'Поддержка')
+                        }">Тип</dd>
+                    </div>
+                    <div>
+                        <dt>Возраст</dt>
+                        <dd th:text="${volunteer.age != null ? volunteer.age : '-'}">-</dd>
+                    </div>
+                    <div>
+                        <dt>Опыт</dt>
+                        <dd th:text="${volunteer.experienceLevel != null ? volunteer.experienceLevel : '-'}">-</dd>
+                    </div>
+                    <div>
+                        <dt>Контакт</dt>
+                        <dd th:text="${volunteer.contactInfo != null ? volunteer.contactInfo : '—'}">—</dd>
+                    </div>
+                </dl>
+            </div>
+            <div class="card">
+                <h2>Навыки и доступность</h2>
+                <div class="kv">
+                    <div>
+                        <div class="label">Доступные дни</div>
+                        <div class="chips" th:if="${!#lists.isEmpty(volunteer.availableDays)}">
+                            <span class="chip" th:each="day : ${volunteer.availableDays}" th:text="${day}">Пн</span>
+                        </div>
+                        <div class="muted" th:if="${#lists.isEmpty(volunteer.availableDays)}">—</div>
+                    </div>
+                    <div>
+                        <div class="label">Языки</div>
+                        <div class="chips" th:if="${!#lists.isEmpty(volunteer.languagesSpoken)}">
+                            <span class="chip" th:each="lang : ${volunteer.languagesSpoken}" th:text="${lang}">Русский</span>
+                        </div>
+                        <div class="muted" th:if="${#lists.isEmpty(volunteer.languagesSpoken)}">—</div>
+                    </div>
+                    <div>
+                        <div class="label">Целевые группы</div>
+                        <div class="chips" th:if="${!#lists.isEmpty(volunteer.targetGroups)}">
+                            <span class="chip" th:each="group : ${volunteer.targetGroups}" th:text="${group}">Пожилые</span>
+                        </div>
+                        <div class="muted" th:if="${#lists.isEmpty(volunteer.targetGroups)}">—</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid two">
+            <div class="card">
+                <h2>Специализация</h2>
+                <dl class="kv">
+                    <div>
+                        <dt>Сертификация</dt>
+                        <dd th:text="${volunteer.certification != null && volunteer.certification ? 'Есть' : 'Нет'}">Нет</dd>
+                    </div>
+                    <div>
+                        <dt>Специализация</dt>
+                        <dd th:text="${volunteer.specialization != null ? volunteer.specialization : '—'}">—</dd>
+                    </div>
+                </dl>
+            </div>
+            <div class="card">
+                <h2>Доставка</h2>
+                <dl class="kv">
+                    <div>
+                        <dt>Транспорт</dt>
+                        <dd th:text="${volunteer.vehicleType != null ? volunteer.vehicleType : '—'}">—</dd>
+                    </div>
+                    <div>
+                        <dt>Максимальный вес</dt>
+                        <dd th:text="${volunteer.maxWeight != null ? volunteer.maxWeight + ' кг' : '—'}">—</dd>
+                    </div>
+                </dl>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Назначенные задачи</h2>
+            <div th:if="${#lists.isEmpty(tasks)}" class="muted">Пока нет назначенных задач.</div>
+            <ul class="link-list" th:if="${!#lists.isEmpty(tasks)}">
+                <li th:each="task : ${tasks}">
+                    <a th:href="@{/tasks/{id}(id=${task.taskId})}" th:text="${task.taskId}">T-1</a>
+                    <span th:text="${task.description}">Описание</span>
+                </li>
+            </ul>
+        </div>
+    </section>
+</th:block>
+</html>

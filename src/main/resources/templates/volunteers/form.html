@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<th:block th:replace="~{fragments/layout :: layout(${mode == 'edit'} ? 'Редактирование волонтера' : 'Новый волонтер', ~{::section})}">
+    <section class="page-stack">
+        <div class="page-header">
+            <div>
+                <h1 th:text="${mode == 'edit'} ? 'Редактирование волонтера' : 'Новый волонтер'">Волонтер</h1>
+                <p>Заполните карточку, чтобы сохранить данные в базе.</p>
+            </div>
+            <a class="button ghost" th:href="@{/volunteers}">К списку</a>
+        </div>
+
+        <div class="notice error" th:if="${error}">Проверьте обязательные поля и формат данных.</div>
+
+        <form class="card form" method="post"
+              th:object="${form}"
+              th:action="${mode == 'edit'} ? @{/volunteers/{id}(id=${form.volunteerId})} : @{/volunteers}">
+            <div class="form-section">
+                <h2>Основные данные</h2>
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="volunteerId">Идентификатор</label>
+                        <input id="volunteerId" type="text" th:field="*{volunteerId}"
+                               th:readonly="${mode == 'edit'}" placeholder="V-001">
+                    </div>
+                    <div class="field">
+                        <label for="fullName">ФИО</label>
+                        <input id="fullName" type="text" th:field="*{fullName}" placeholder="Иванов Иван">
+                    </div>
+                    <div class="field">
+                        <label for="age">Возраст</label>
+                        <input id="age" type="number" min="0" step="1" th:field="*{age}" placeholder="30">
+                    </div>
+                    <div class="field">
+                        <label for="contactInfo">Контакт</label>
+                        <input id="contactInfo" type="text" th:field="*{contactInfo}" placeholder="+7 900 000-00-00">
+                    </div>
+                    <div class="field">
+                        <label for="experienceLevel">Опыт</label>
+                        <input id="experienceLevel" type="text" th:field="*{experienceLevel}" placeholder="Начинающий">
+                    </div>
+                    <div class="field">
+                        <label for="volunteerType">Тип волонтера</label>
+                        <select id="volunteerType" th:field="*{volunteerType}">
+                            <option value="" disabled th:selected="${form.volunteerType == null}">Выберите тип</option>
+                            <option th:each="type : ${types}"
+                                    th:value="${type}"
+                                    th:text="${
+                                        type == T(org.example.entity.VolunteerType).MEDICAL ? 'Медицинский' :
+                                        (type == T(org.example.entity.VolunteerType).DELIVERY ? 'Доставка' : 'Поддержка')
+                                    }">Тип</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h2>График и навыки</h2>
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="availableDays">Доступные дни</label>
+                        <textarea id="availableDays" th:field="*{availableDays}" rows="2"
+                                  placeholder="Пн, Ср, Пт"></textarea>
+                        <div class="hint">Введите через запятую или с новой строки.</div>
+                    </div>
+                    <div class="field">
+                        <label for="languagesSpoken">Языки</label>
+                        <textarea id="languagesSpoken" th:field="*{languagesSpoken}" rows="2"
+                                  placeholder="Русский, Английский"></textarea>
+                    </div>
+                    <div class="field">
+                        <label for="targetGroups">Целевые группы</label>
+                        <textarea id="targetGroups" th:field="*{targetGroups}" rows="2"
+                                  placeholder="Пожилые, Дети"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h2>Поля по типу</h2>
+                <div class="form-grid">
+                    <div class="field">
+                        <label class="checkbox">
+                            <input type="checkbox" th:field="*{certification}">
+                            Есть медицинская сертификация
+                        </label>
+                    </div>
+                    <div class="field">
+                        <label for="specialization">Специализация</label>
+                        <input id="specialization" type="text" th:field="*{specialization}" placeholder="Терапевт">
+                    </div>
+                    <div class="field">
+                        <label for="vehicleType">Тип транспорта</label>
+                        <input id="vehicleType" type="text" th:field="*{vehicleType}" placeholder="Легковой">
+                    </div>
+                    <div class="field">
+                        <label for="maxWeight">Максимальный вес, кг</label>
+                        <input id="maxWeight" type="number" step="0.1" th:field="*{maxWeight}" placeholder="15">
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button class="button primary" type="submit" th:text="${mode == 'edit'} ? 'Сохранить изменения' : 'Создать'">
+                    Сохранить
+                </button>
+                <a class="button ghost" th:href="@{/volunteers}">Отмена</a>
+            </div>
+        </form>
+    </section>
+</th:block>
+</html>

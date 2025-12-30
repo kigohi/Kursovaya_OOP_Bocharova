@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" th:fragment="layout(title, content)">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title}">Волонтерский штаб</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=PT+Serif:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<header class="site-header">
+    <div class="container nav-wrap">
+        <a class="logo" th:href="@{/}">Волонтерский штаб</a>
+        <nav class="nav">
+            <a th:href="@{/}" th:classappend="${activePage == 'home'} ? 'is-active' : ''">Главная</a>
+            <a th:href="@{/volunteers}" th:classappend="${activePage == 'volunteers'} ? 'is-active' : ''">Волонтеры</a>
+            <a th:href="@{/tasks}" th:classappend="${activePage == 'tasks'} ? 'is-active' : ''">Задачи</a>
+            <a th:href="@{/analytics}" th:classappend="${activePage == 'analytics'} ? 'is-active' : ''">Аналитика</a>
+            
+        </nav>
+    </div>
+</header>
+
+<main class="container">
+    <div th:insert="${content}"></div>
+</main>
+
+<footer class="site-footer">
+    <div class="container footer-grid">
+        <div>
+            <div class="footer-title">Волонтерский штаб</div>
+            <div class="footer-text">Учет, планирование и назначение задач в одном месте.</div>
+        </div>
+        <div class="footer-meta">
+            <div>Портал администрирования</div>
+            <div>Порт 8082</div>
+        </div>
+    </div>
+</footer>
+</body>
+</html>

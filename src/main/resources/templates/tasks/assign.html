@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<th:block th:replace="~{fragments/layout :: layout('Назначение задачи', ~{::section})}">
+    <section class="page-stack">
+        <div class="page-header">
+            <div>
+                <div class="eyebrow">Назначение</div>
+                <h1 th:text="'Задача ' + ${task.taskId}">Задача</h1>
+                <p th:text="${task.description}">Описание</p>
+            </div>
+            <a class="button ghost" th:href="@{/tasks/{id}(id=${task.taskId})}">Назад</a>
+        </div>
+
+        <div class="notice error" th:if="${error}">Не удалось назначить задачу выбранному волонтеру.</div>
+
+        <form class="card form" method="post"
+              th:object="${form}"
+              th:action="@{/tasks/{id}/assign(id=${task.taskId})}">
+            <div class="form-section">
+                <h2>Выбор волонтера</h2>
+                <div class="form-grid">
+                    <div class="field full">
+                        <label for="volunteerId">Волонтер</label>
+                        <select id="volunteerId" th:field="*{volunteerId}">
+                            <option value="" disabled th:selected="${form.volunteerId == null}">Выберите волонтера</option>
+                            <option th:each="vol : ${volunteers}"
+                                    th:value="${vol.volunteerId}"
+                                    th:text="${vol.fullName + ' (' + vol.volunteerId + ')'}">Волонтер</option>
+                        </select>
+                        <div class="hint">Система проверит соответствие навыкам перед назначением.</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button class="button primary" type="submit">Назначить</button>
+                <a class="button ghost" th:href="@{/tasks/{id}(id=${task.taskId})}">Отмена</a>
+            </div>
+        </form>
+
+        <div class="card">
+            <h2>Требуемые навыки</h2>
+            <div class="chips" th:if="${!#lists.isEmpty(task.requiredSkills)}">
+                <span class="chip" th:each="skill : ${task.requiredSkills}" th:text="${skill}">Навык</span>
+            </div>
+            <div class="muted" th:if="${#lists.isEmpty(task.requiredSkills)}">Навыки не указаны.</div>
+        </div>
+    </section>
+</th:block>
+</html>

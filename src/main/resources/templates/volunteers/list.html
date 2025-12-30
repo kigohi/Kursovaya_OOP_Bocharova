@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<th:block th:replace="~{fragments/layout :: layout('Волонтеры', ~{::section})}">
+    <section class="page-stack">
+        <div class="page-header">
+            <div>
+                <h1>Волонтеры</h1>
+                <p>Список участников, их роли, опыт и контактные данные.</p>
+            </div>
+            <a class="button primary" th:href="@{/volunteers/new}">Добавить волонтера</a>
+        </div>
+
+        <div class="notice success" th:if="${status == 'created'}">Волонтер добавлен.</div>
+        <div class="notice success" th:if="${status == 'updated'}">Данные сохранены.</div>
+        <div class="notice success" th:if="${status == 'deleted'}">Волонтер удален.</div>
+        <div class="notice success" th:if="${status == 'bulk'}">
+            Удалено записей: <span th:text="${deletedCount}">0</span>
+        </div>
+        <div class="notice error" th:if="${status == 'error'}">Не удалось выполнить операцию. Проверьте данные.</div>
+
+        <div class="card toolbar">
+            <form class="toolbar-form" method="get" th:action="@{/volunteers}">
+                <div class="field compact">
+                    <label for="keyword">Поиск</label>
+                    <input id="keyword" name="keyword" type="text"
+                           placeholder="Имя, опыт, навыки" th:value="${keyword}">
+                </div>
+                <div class="field compact">
+                    <label for="sort">Сортировка</label>
+                    <select id="sort" name="sort">
+                        <option value="" th:selected="${sort == null || sort == ''}">По умолчанию</option>
+                        <option value="name" th:selected="${sort == 'name'}">По имени</option>
+                        <option value="experience" th:selected="${sort == 'experience'}">По опыту</option>
+                    </select>
+                </div>
+                <div class="toolbar-actions">
+                    <button class="button ghost" type="submit">Применить</button>
+                    <a class="button ghost" th:href="@{/volunteers}">Сбросить</a>
+                </div>
+            </form>
+        </div>
+
+        <div class="card table-card">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>ФИО</th>
+                    <th>Возраст</th>
+                    <th>Тип</th>
+                    <th>Опыт</th>
+                    <th>Контакт</th>
+                    <th>Действия</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(volunteers)}">
+                    <td colspan="7" class="empty-row">Пока нет добавленных волонтеров.</td>
+                </tr>
+                <tr th:each="volunteer : ${volunteers}">
+                    <td>
+                        <a class="text-link" th:href="@{/volunteers/{id}(id=${volunteer.volunteerId})}"
+                           th:text="${volunteer.volunteerId}">V-1</a>
+                    </td>
+                    <td th:text="${volunteer.fullName}">ФИО</td>
+                    <td th:text="${volunteer.age != null ? volunteer.age : '—'}">—</td>
+                    <td>
+                        <span th:text="${
+                            volunteer.volunteerType == T(org.example.entity.VolunteerType).MEDICAL ? 'Медицинский' :
+                            (volunteer.volunteerType == T(org.example.entity.VolunteerType).DELIVERY ? 'Доставка' : 'Поддержка')
+                        }">Тип</span>
+                    </td>
+                    <td th:text="${volunteer.experienceLevel != null ? volunteer.experienceLevel : '—'}">—</td>
+                    <td th:text="${volunteer.contactInfo != null ? volunteer.contactInfo : '—'}">—</td>
+                    <td class="actions">
+                        <a class="button tiny" th:href="@{/volunteers/{id}(id=${volunteer.volunteerId})}">Открыть</a>
+                        <a class="button tiny ghost" th:href="@{/volunteers/{id}/edit(id=${volunteer.volunteerId})}">Изменить</a>
+                        <form method="post" th:action="@{/volunteers/{id}/delete(id=${volunteer.volunteerId})}">
+                            <button class="button tiny danger" type="submit">Удалить</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="grid two">
+            <div class="card">
+                <h2>Массовое удаление</h2>
+                <p>Удаляет волонтеров по условию. Будьте внимательны.</p>
+                <form class="form-inline" method="post" th:action="@{/volunteers/delete-by-condition}">
+                    <div class="field">
+                        <label for="bulk-type">Условие</label>
+                        <select id="bulk-type" name="type">
+                            <option value="type">Тип волонтера</option>
+                            <option value="experience">Опыт</option>
+                            <option value="id_prefix">ID начинается с</option>
+                            <option value="name_contains">Имя содержит</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="bulk-value">Значение</label>
+                        <input id="bulk-value" name="value" type="text" placeholder="Например, MEDICAL">
+                    </div>
+                    <button class="button danger" type="submit">Удалить</button>
+                </form>
+            </div>
+            <div class="card">
+                <h2>Подсказки</h2>
+                <ul class="plain-list">
+                    <li>Для поиска используйте часть имени или опыт.</li>
+                    <li>Задачи волонтера доступны в карточке профиля.</li>
+                    <li>Назначение задач доступно в разделе задач.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+</th:block>
+</html>

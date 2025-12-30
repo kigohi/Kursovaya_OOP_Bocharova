@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<th:block th:replace="~{fragments/layout :: layout(${mode == 'edit'} ? 'Редактирование задачи' : 'Новая задача', ~{::section})}">
+    <section class="page-stack">
+        <div class="page-header">
+            <div>
+                <h1 th:text="${mode == 'edit'} ? 'Редактирование задачи' : 'Новая задача'">Задача</h1>
+                <p>Опишите задачу и необходимые навыки.</p>
+            </div>
+            <a class="button ghost" th:href="@{/tasks}">К списку</a>
+        </div>
+
+        <div class="notice error" th:if="${error}">Проверьте обязательные поля и формат данных.</div>
+
+        <form class="card form" method="post"
+              th:object="${form}"
+              th:action="${mode == 'edit'} ? @{/tasks/{id}(id=${form.taskId})} : @{/tasks}">
+            <div class="form-section">
+                <h2>Основные параметры</h2>
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="taskId">Идентификатор</label>
+                        <input id="taskId" type="text" th:field="*{taskId}"
+                               th:readonly="${mode == 'edit'}" placeholder="T-100">
+                    </div>
+                    <div class="field">
+                        <label for="durationH">Длительность, часов</label>
+                        <input id="durationH" type="number" min="0" th:field="*{durationH}" placeholder="4">
+                    </div>
+                    <div class="field full">
+                        <label for="description">Описание</label>
+                        <textarea id="description" rows="3" th:field="*{description}"
+                                  placeholder="Опишите задачу и ожидания"></textarea>
+                    </div>
+                    <div class="field full">
+                        <label for="requiredSkills">Требуемые навыки</label>
+                        <textarea id="requiredSkills" rows="2" th:field="*{requiredSkills}"
+                                  placeholder="Коммуникация, Медицинская помощь"></textarea>
+                        <div class="hint">Введите через запятую или с новой строки.</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section" th:if="${mode == 'create'}">
+                <h2>Первичное назначение</h2>
+                <div class="form-grid">
+                    <div class="field full">
+                        <label for="assignedVolunteerId">Назначить волонтера (необязательно)</label>
+                        <select id="assignedVolunteerId" th:field="*{assignedVolunteerId}">
+                            <option value="">Не назначать</option>
+                            <option th:each="vol : ${volunteers}"
+                                    th:value="${vol.volunteerId}"
+                                    th:text="${vol.fullName + ' (' + vol.volunteerId + ')'}">Волонтер</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section" th:if="${mode == 'edit'}">
+                <h2>Назначение</h2>
+                <p class="muted">Текущее назначение: <span th:text="${assignedVolunteerId != null ? assignedVolunteerId : 'не назначено'}">—</span></p>
+                <a class="button ghost" th:href="@{/tasks/{id}/assign(id=${form.taskId})}">Изменить назначение</a>
+            </div>
+
+            <div class="form-actions">
+                <button class="button primary" type="submit" th:text="${mode == 'edit'} ? 'Сохранить изменения' : 'Создать'">
+                    Сохранить
+                </button>
+                <a class="button ghost" th:href="@{/tasks}">Отмена</a>
+            </div>
+        </form>
+    </section>
+</th:block>
+</html>
